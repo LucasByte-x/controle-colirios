@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<!--
+  Desenvolvido por LucasByte_x
+  Controle e Rastreabilidade dos Colírios · H.OLHOS-FO ENF005
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="LucasByte_x">
+<title>Controle e Rastreabilidade dos Colírios</title>
+<style>
+:root{--az:#0072bc;--az2:#e6f3fb;--bd:#dfe2e7;--tx:#3b3d42;--mut:#6d6e71;--ok:#2f8f46;--rd:#d81b60;
+--arco:linear-gradient(90deg,#e6007e,#f7931e,#ffd400,#8dc63f,#00aeef,#2e3192,#92278f)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,Segoe UI,Arial,sans-serif;color:var(--tx);background:#f5f6f8}
+header{position:relative;background:#fff;color:var(--mut);padding:14px 22px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(20,30,50,.08)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--arco)}
+.mark{width:42px;height:42px;border-radius:50%;flex:none;background:conic-gradient(#e6007e,#f7931e,#ffd400,#8dc63f,#00aeef,#2e3192,#92278f,#e6007e);-webkit-mask:radial-gradient(circle,transparent 52%,#000 54%);mask:radial-gradient(circle,transparent 52%,#000 54%)}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand b{font-size:13px;font-weight:700;color:var(--mut);letter-spacing:.2px}
+header h1{font-size:19px;margin:0;font-weight:600;color:#4a4b4f}
+header small{color:var(--mut);display:block}
+main{max-width:1150px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(20,30,50,.06)}
+.card h2{margin:0 0 12px;font-size:15px;color:#4a4b4f;display:flex;align-items:center;gap:9px}
+.card h2::before{content:"";width:5px;height:18px;border-radius:3px;background:linear-gradient(180deg,#e6007e,#f7931e,#ffd400,#8dc63f,#00aeef,#92278f);flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+input,select,button{font:inherit;padding:8px 10px;border:1px solid #cfd3da;border-radius:9px;background:#fff;color:var(--tx)}
+input:focus,select:focus{outline:2px solid var(--az);border-color:var(--az)}
+button{cursor:pointer;background:var(--az);color:#fff;border-color:var(--az);transition:filter .15s,box-shadow .15s}
+button:hover{filter:brightness(1.08);box-shadow:0 2px 6px rgba(0,114,188,.25)}
+button.sec{background:#fff;color:var(--az)}
+button.red{background:#fff;color:var(--rd);border-color:var(--rd)}
+/* todos os botões com o mesmo tamanho (exceto as "pílulas" de colírios) */
+button:not(.chip){height:36px;padding:0 12px;font-size:13px;line-height:1;white-space:nowrap}
+#scan{flex:1;min-width:240px;font-size:20px;padding:12px;border:2px solid var(--az)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{background:#fff;color:var(--tx);border:1.5px solid #cfd3da;border-radius:20px;padding:4px 14px;font-size:13px}
+.chip:hover{border-color:#e6007e;color:#e6007e;box-shadow:none}
+#form{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd)}
+.msg{margin-top:8px;font-size:13px;color:var(--ok)}
+.msg.err{color:var(--rd)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--bd);padding:6px 3px;text-align:left;white-space:nowrap}
+th{background:#f1f3f6;color:#55575a;font-size:12px;border-bottom:2px solid #dfe2e7}
+tr.disc td{color:var(--mut);text-decoration:line-through}
+tr.disc td:last-child,tr.disc td:nth-last-child(2){text-decoration:none}
+.venc{font-weight:600}.venc.hoje{color:#d97a00}.venc.vencido{color:var(--rd)}
+.scroll{overflow-x:auto}
+#printArea{display:none}
+/* ---------- impressão ---------- */
+@media print{
+  body{background:#fff}
+  header,main{display:none!important}
+  #printArea{display:block!important}
+  #dlg{display:none!important}
+}
+.page{-webkit-print-color-adjust:exact;print-color-adjust:exact;page-break-after:always;font-family:Arial,sans-serif;color:#000}
+.page:last-child{page-break-after:auto}
+.rep{width:100%}
+.rep .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3mm}
+.rep .logo{font-size:15pt;font-weight:700;color:#1b4f9c;width:45mm}
+.rep .logo small{display:block;font-size:7pt;font-weight:400;color:#555}
+.rep .tt{font-size:13pt;font-weight:700;text-align:center;flex:1;padding-top:2mm}
+.rep .un{font-size:9pt;width:60mm}
+.rep table{table-layout:fixed;font-size:9pt;border:1px solid #000}
+.rep th{background:#666;color:#fff;font-size:7.5pt;text-align:center;border:1px solid #000;padding:1.5mm 1mm;white-space:normal;line-height:1.1}
+.rep td{border:1px solid #000;height:7.6mm;padding:0 1.2mm;text-align:center;font-size:9pt;overflow:hidden;white-space:nowrap}
+.rep .foot{font-size:8pt;text-align:right;margin-top:2mm}
+/* etiqueta 50x25 (impressão direta) - layout do modelo */
+.label{width:50mm;height:25mm;position:relative;overflow:hidden;font-family:Arial,Helvetica,sans-serif;font-weight:700;color:#000;page-break-after:always;line-height:1}
+.label:last-child{page-break-after:auto}
+.label .lc{position:absolute;left:2.3mm;top:1.6mm;bottom:1.6mm;width:39mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.label .nm{font-size:13pt;white-space:nowrap;overflow:hidden}
+.label .cp{font-size:7.5pt;font-weight:400;white-space:nowrap}
+.label .vl{font-size:9.5pt;white-space:nowrap}
+.label .rs{font-size:8.5pt;white-space:nowrap;overflow:hidden}
+.label .fr{position:absolute;right:1.5mm;top:1.6mm;bottom:1.6mm;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;gap:1.5mm;white-space:nowrap}
+.label .fs{font-size:8pt}
+.label .fn{font-size:13pt}
+@media (max-width:700px){main{padding:8px}}
+footer.assinatura{text-align:center;color:var(--mut);font-size:12px;padding:14px 0 22px}
+footer.assinatura b{color:var(--az)}
+@media print{footer.assinatura{display:none}}
+</style>
+<style id="pageStyle"></style>
+</head>
+<body>
+<header>
+  <div class="mark"></div>
+  <div class="brand"><b>H.Olhos</b><h1>Controle e Rastreabilidade dos Colírios</h1><small>H.OLHOS-FO ENF005 · REV 04</small></div>
+</header>
+<main>
+
+<div class="card">
+  <h2>Configuração</h2>
+  <div class="row">
+    <label>Unidade<input id="cfgUnidade" placeholder="Ex.: Vision One"></label>
+    <label>Local<input id="cfgLocal" placeholder="Ex.: Oftalmologia"></label>
+    <label>Nº sala / consultório<input id="cfgSala" style="width:130px" placeholder="Ex.: 5º"></label>
+    <label>Colaborador (padrão)<input id="cfgColab" placeholder="Seu nome"></label>
+    <label>Próximo Nº do frasco<input id="cfgNext" type="number" style="width:120px"></label>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Bipar colírio</h2>
+  <div class="row">
+    <input id="scan" placeholder="Bipe o colírio e aperte Enter (ou digite o nº do frasco para descartar)" autocomplete="off">
+    <label>Ao registrar<select id="afterReg"><option value="a4">Folha A4 de etiquetas (96 por folha - PDF)</option><option value="pdf">Baixar PDF da etiqueta (50×25)</option><option value="print">Imprimir etiqueta</option><option value="none">Só registrar</option></select></label>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <div id="form">
+    <div class="row">
+      <label style="flex:2;min-width:220px">Medicamento<input id="fName" list="dlMeds"></label>
+      <datalist id="dlMeds"></datalist>
+      <label>Prazo após aberto (dias)<input id="fDays" type="number" min="1" style="width:130px"></label>
+      <label>Lote<input id="fLote" style="width:150px"></label>
+      <label>Validade fabricante<input id="fVal" placeholder="dd/mm/aaaa ou mm/aaaa" style="width:170px"></label>
+      <label>Qtd. frascos<input id="fQtd" type="number" min="1" value="1" style="width:90px"></label>
+      <button id="btnReg">Registrar</button>
+      <button class="sec" id="btnCancel">Cancelar</button>
+    </div>
+    <div id="fInfo" class="msg" style="color:var(--mut)"></div>
+  </div>
+  <div id="msg" class="msg"></div>
+</div>
+
+<div class="card">
+  <h2>Relatório (folha de rastreabilidade)</h2>
+  <div class="row">
+    <label>Mostrar<select id="rMode"><option value="per">Abertos no período</option><option value="uso">Todos em uso (não descartados)</option><option value="all">Todos</option></select></label>
+    <label>De<input type="date" id="rDe"></label>
+    <label>Até<input type="date" id="rAte"></label>
+    <button id="btnRelPdf">Relatório de abertura (PDF)</button><button class="sec" id="btnRel">Imprimir relatório</button>
+    <button class="sec" id="btnXlsx">Excel (.xlsx)</button><button class="sec" id="btnOds">LibreOffice (.ods)</button><button class="sec" id="btnCsv">CSV</button>
+    <button class="sec" id="btnBkp">Backup</button>
+    <button class="sec" id="btnRest">Restaurar</button>
+    <input type="file" id="fileRest" accept=".json" style="display:none">
+  </div>
+</div>
+
+<div class="card">
+  <h2 id="sheetTitle">Folha A4 de etiquetas</h2>
+  <div class="row">
+    <label>Começar na posição<input id="sStart" type="number" min="1" max="999" value="1" style="width:130px"></label>
+    <label>Largura etq. (mm)<input id="sW" type="number" min="10" max="60" step="0.5" value="15" style="width:110px"></label>
+    <label>Altura etq. (mm)<input id="sH" type="number" min="10" max="60" step="0.5" value="20" style="width:110px"></label>
+    <label>Espaço horiz. (mm)<input id="sGapX" type="number" min="0" max="5" step="0.5" value="1.5" style="width:110px"></label>
+    <label>Espaço vert. (mm)<input id="sGapY" type="number" min="0" max="5" step="0.5" value="0" style="width:110px"></label>
+    <label>Ajuste horiz. (mm)<input id="sDx" type="number" step="0.5" value="0" style="width:105px"></label>
+    <label>Ajuste vert. (mm)<input id="sDy" type="number" step="0.5" value="0" style="width:105px"></label>
+    <label style="flex-direction:row;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="sCut" checked style="width:auto"> Contorno de corte</label>
+    <button id="btnSheet">Gerar folha A4 (PDF)</button>
+  </div>
+  <p id="sheetInfo" style="font-size:12px;color:var(--mut);margin:8px 0 0"></p>
+</div>
+
+<div class="card">
+  <h2>Frascos registrados</h2>
+  <div class="row" style="margin-bottom:8px">
+    <label>Lista<select id="lMode"><option value="hoje">Abertos hoje</option><option value="uso">Em uso</option><option value="all">Todos</option></select></label>
+    <button id="btnEtqA4">Folha A4 (96 etq.)</button>
+    <button class="sec" id="btnEtqPdf">Etiquetas PDF 50×25</button>
+    <button class="sec" id="btnEtqSel">Imprimir etiquetas</button>
+    <button class="sec sm" id="btnSelAll">Marcar todos</button>
+    <button class="sec" id="btnDiscSel">Descartar marcados</button>
+    <button class="red" id="btnDelSel">Excluir marcados</button>
+    <span style="font-size:12px;color:var(--mut)">Usa os frascos marcados; se nenhum, todos da lista.</span>
+  </div>
+  <div class="scroll"><table id="tbl"></table></div>
+</div>
+
+<div class="card">
+  <h2>Colírios cadastrados (prazo após aberto)</h2>
+  <div class="scroll"><table id="cat"></table></div>
+  <p style="font-size:12px;color:var(--mut);margin:8px 0 0">O programa aprende: no primeiro bip de um colírio novo você informa o nome e o prazo, e depois ele reconhece sozinho. Confirme os prazos conforme o protocolo da instituição.</p>
+</div>
+</main>
+<footer class="assinatura">Desenvolvido por <b>LucasByte_x</b></footer>
+
+<div id="dlg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center;padding:14px">
+  <div class="card" style="max-width:420px;width:100%;margin:0;box-shadow:0 8px 30px rgba(0,0,0,.3)">
+    <p id="dlgTxt" style="margin:0 0 14px;font-size:15px"></p>
+    <div class="row" style="justify-content:flex-end"><button class="sec" id="dlgNo">Cancelar</button><button id="dlgOk">Confirmar</button></div>
+  </div>
+</div>
+<div id="printArea"></div>
+
+<script>
+/* Desenvolvido por LucasByte_x */
+console.log("%cDesenvolvido por LucasByte_x","color:#0072bc;font-weight:bold");
+// ---------- Dados ----------
+const KEY="controleColirios_v1";
+let db=load();
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.frascos)return d;}catch(e){}
+  return {
+    settings:{unidade:"",local:"",sala:"",colab:"",next:6045,after:"a4"},
+    catalog:{"003226":{name:"Fenilefrina 2,5%",days:30},"003416":{name:"Fluoresceína 1%",days:28}},
+    frascos:[]
+  };
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){say("Não foi possível salvar no navegador. Faça backup.",true);}}
+
+// ---------- Utilidades ----------
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function nowLocal(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;}
+function todayISO(){return nowLocal().slice(0,10);}
+function fmtD(iso){if(!iso)return "";const [y,m,d]=iso.slice(0,10).split("-");return `${d}/${m}/${y.slice(2)}`;}
+function fmtDfull(iso){if(!iso)return "";const [y,m,d]=iso.slice(0,10).split("-");return `${d}/${m}/${y}`;}
+function fmtT(iso){return iso&&iso.length>10?iso.slice(11,16).replace(":",":"):"";}
+function addDays(iso,n){const [y,m,d]=iso.slice(0,10).split("-").map(Number);const t=new Date(y,m-1,d+n);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;}
+function parseVal(s){
+  s=s.trim();let m,y,mo,d;
+  if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/)){d=+m[1];mo=+m[2];y=+m[3];}
+  else if(m=s.match(/^(\d{1,2})[\/\-.](\d{2,4})$/)){mo=+m[1];y=+m[2];d=0;}
+  else return "";
+  if(y<100)y+=2000;
+  if(mo<1||mo>12||y<2000||y>2100)return "";
+  const last=new Date(y,mo,0).getDate();
+  if(d===0)d=last;
+  if(d<1||d>last)return "";
+  return `${y}-${pad(mo)}-${pad(d)}`;
+}
+function vencAberto(f){
+  const v=addDays(f.open,f.days);
+  return (f.valFab&&f.valFab<v)?f.valFab:v;
+}
+function prodKey(code){return(/^00\d{4}\d{4,}$/.test(code))?code.slice(0,6):code;}
+// Confirmação dentro da página (o confirm() do navegador é bloqueado em alguns navegadores/visualizadores)
+function askConfirm(msg){
+  return new Promise(res=>{
+    $("dlgTxt").textContent=msg;const d=$("dlg");d.style.display="flex";
+    const done=v=>{d.style.display="none";$("dlgOk").onclick=null;$("dlgNo").onclick=null;document.removeEventListener("keydown",kd,true);res(v);};
+    const kd=e=>{if(e.key==="Escape"){e.preventDefault();done(false);}};
+    document.addEventListener("keydown",kd,true);
+    $("dlgOk").onclick=()=>done(true);$("dlgNo").onclick=()=>done(false);
+    $("dlgOk").focus();
+  });
+}
+function say(t,err){const m=$("msg");m.textContent=t;m.className="msg"+(err?" err":"");}
+
+// ---------- Configuração ----------
+function loadCfg(){
+  const s=db.settings;
+  $("cfgUnidade").value=s.unidade;$("cfgLocal").value=s.local;$("cfgSala").value=s.sala;$("cfgColab").value=s.colab;$("cfgNext").value=s.next;$("afterReg").value=s.after||"a4";
+  const sh=(s.sheet96&&s.sheet96.v===2)?s.sheet96:{v:2,start:1,w:15,h:20,gapX:1.5,gapY:0,dx:0,dy:0,cut:true};
+  $("sStart").value=1;$("sW").value=sh.w;$("sH").value=sh.h;$("sGapX").value=sh.gapX;$("sGapY").value=sh.gapY;$("sDx").value=sh.dx;$("sDy").value=sh.dy;$("sCut").checked=sh.cut!==false;
+  updSheetInfo();
+}
+["cfgUnidade","cfgLocal","cfgSala","cfgColab","cfgNext"].forEach(id=>$(id).addEventListener("change",()=>{
+  const s=db.settings;
+  s.unidade=$("cfgUnidade").value;s.local=$("cfgLocal").value;s.sala=$("cfgSala").value;s.colab=$("cfgColab").value;
+  s.next=parseInt($("cfgNext").value)||s.next;save();
+}));
+
+["sStart","sW","sH","sGapX","sGapY","sDx","sDy","sCut"].forEach(id=>$(id).addEventListener("change",()=>{saveSheetCfg();updSheetInfo();}));
+function sheetCfg(){
+  const g=x=>parseFloat($(x).value)||0;
+  return {
+    v:2,
+    start:Math.max(1,parseInt($("sStart").value)||1),
+    w:Math.min(60,Math.max(10,g("sW")||15)),
+    h:Math.min(60,Math.max(10,g("sH")||20)),
+    gapX:Math.min(5,Math.max(0,g("sGapX"))),
+    gapY:Math.min(5,Math.max(0,g("sGapY"))),
+    dx:g("sDx"),
+    dy:g("sDy"),
+    cut:$("sCut").checked
+  };
+}
+function saveSheetCfg(){db.settings.sheet96=sheetCfg();save();}
+$("afterReg").addEventListener("change",()=>{db.settings.after=$("afterReg").value;save();});
+
+// ---------- Bipagem ----------
+let cur=null;
+$("scan").addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  const code=e.target.value.trim();e.target.value="";
+  if(code)onScan(code);
+});
+function onScan(code){
+  const mf=code.match(/^F(\d+)$/i)||(/^\d{1,6}$/.test(code)?[code,String(parseInt(code,10))]:null);
+  if(mf){
+    const f=db.frascos.find(x=>x.n===+mf[1]);
+    if(!f){say("Frasco "+mf[1]+" não encontrado.",true);return;}
+    if(f.disc){say("Frasco "+f.n+" já foi descartado em "+fmtD(f.disc.date)+".",true);return;}
+    askConfirm("Descartar o frasco "+f.n+" ("+f.name+")?").then(ok=>{if(ok)discard(f.n);});
+    return;
+  }
+  const key=prodKey(code);
+  const p=db.catalog[key];
+  startForm(key,p?p.name:"",p?p.days:"",code);
+}
+function startForm(key,name,days,rawCode){
+  cur={key,raw:rawCode||key};
+  $("form").style.display="block";
+  $("fName").value=name;$("fDays").value=days||"";
+  const last=[...db.frascos].reverse().find(f=>f.key===key);
+  $("fLote").value=last?last.lote:"";
+  $("fVal").value=last&&last.valFab?fmtDfull(last.valFab):"";
+  $("fQtd").value=1;
+  $("fInfo").textContent=name?("Código: "+(rawCode||key)+(last?" · lote e validade copiados do último frasco igual":"")):"Colírio novo: informe o nome e o prazo; na próxima vez ele será reconhecido.";
+  say("");
+  ($("fName").value?$("fLote"):$("fName")).focus();
+}
+$("form").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();register();}});
+$("btnReg").onclick=register;
+$("btnCancel").onclick=()=>{$("form").style.display="none";cur=null;$("scan").focus();};
+async function register(){
+  const name=$("fName").value.trim(),days=parseInt($("fDays").value),lote=$("fLote").value.trim();
+  const qtd=Math.max(1,parseInt($("fQtd").value)||1);
+  const valRaw=$("fVal").value.trim(),valFab=parseVal(valRaw);
+  if(!name){say("Informe o medicamento.",true);return;}
+  if(!(days>0)){say("Informe o prazo após aberto (dias).",true);return;}
+  if(!lote){say("Informe o lote.",true);return;}
+  if(valRaw&&!valFab){say("Validade inválida. Use dd/mm/aaaa ou mm/aaaa.",true);return;}
+  if(valFab&&valFab<todayISO()&&!(await askConfirm("Esse frasco está com a validade do fabricante VENCIDA. Registrar mesmo assim?")))return;
+  if(!cur)cur={key:"",raw:""};
+  if(!cur.key||cur.key.startsWith("MANUAL:"))cur.key="MANUAL:"+name.toLowerCase();
+  db.catalog[cur.key]={name,days};
+  const ids=[];
+  for(let i=0;i<qtd;i++){
+    const n=db.settings.next++;ids.push(n);
+    db.frascos.push({n,key:cur.key,name,lote,valFab,days,open:nowLocal(),sala:db.settings.sala,colab:db.settings.colab,disc:null});
+  }
+  save();loadCfg();
+  $("form").style.display="none";
+  say("Registrado: "+name+" · frasco"+(ids.length>1?"s ":" ")+ids.join(", "));
+  cur=null;renderAll();
+  const act=$("afterReg").value;db.settings.after=act;save();
+  if(act==="pdf")labelsPdf(ids);else if(act==="a4")sheetPdf(ids);else if(act==="print")printLabels(ids);
+  $("scan").focus();
+}
+function discard(n){
+  const f=db.frascos.find(x=>x.n===n);if(!f)return;
+  f.disc={date:todayISO(),colab:db.settings.colab};save();renderAll();say("Frasco "+n+" descartado.");
+}
+
+// ---------- Chips e catálogo ----------
+function renderChips(){
+  const c=$("chips");c.innerHTML="";
+  const seen=new Set();
+  Object.entries(db.catalog).forEach(([k,p])=>{
+    if(seen.has(p.name))return;seen.add(p.name);
+    const b=document.createElement("button");b.className="chip";b.textContent=p.name+" ("+p.days+"d)";
+    b.onclick=()=>startForm(k,p.name,p.days,k.startsWith("MANUAL:")?"":k);
+    c.appendChild(b);
+  });
+  const nw=document.createElement("button");nw.className="chip";nw.textContent="+ Novo colírio";
+  nw.onclick=()=>startForm("MANUAL:novo","","","");c.appendChild(nw);
+  $("dlMeds").innerHTML=[...seen].map(n=>`<option value="${esc(n)}">`).join("");
+}
+function renderCat(){
+  const t=$("cat");
+  let h="<tr><th>Colírio</th><th>Código</th><th>Prazo após aberto (dias)</th><th></th></tr>";
+  Object.entries(db.catalog).forEach(([k,p],i)=>{
+    h+=`<tr><td>${esc(p.name)}</td><td>${esc(k.startsWith("MANUAL:")?"manual":k)}</td><td><input type="number" min="1" value="${p.days}" style="width:80px" onchange="setDays(${i},this.value)"></td><td><button class="sm" onclick="genFromCat(${i})">Gerar etiqueta</button> <button class="red sm" onclick="delCat(${i})">Remover</button></td></tr>`;
+  });
+  t.innerHTML=h;
+}
+window.setDays=(i,v)=>{const k=Object.keys(db.catalog)[i],d=parseInt(v);if(k&&d>0){db.catalog[k].days=d;save();renderChips();}};
+window.delCat=async i=>{const k=Object.keys(db.catalog)[i];if(k&&await askConfirm("Remover este colírio do cadastro? (Os frascos já registrados continuam.)")){delete db.catalog[k];save();renderAll();say("Colírio removido do cadastro.");}};
+window.genFromCat=i=>{const k=Object.keys(db.catalog)[i];if(!k)return;const p=db.catalog[k];startForm(k,p.name,p.days,k.startsWith("MANUAL:")?"":k);window.scrollTo({top:0,behavior:"smooth"});};
+
+// ---------- Lista ----------
+const sel=new Set();
+function listView(){
+  const mode=$("lMode").value,today=todayISO();
+  let L=[...db.frascos].sort((a,b)=>b.n-a.n);
+  if(mode==="hoje")L=L.filter(f=>f.open.slice(0,10)===today);
+  if(mode==="uso")L=L.filter(f=>!f.disc);
+  return L;
+}
+function targets(){return (sel.size?[...sel].filter(n=>db.frascos.some(f=>f.n===n)):listView().map(f=>f.n)).sort((a,b)=>a-b);}
+function renderList(){
+  const today=todayISO(),L=listView();
+  let h="<tr><th></th><th>Nº</th><th>Abertura</th><th>Medicamento</th><th>Lote</th><th>Sala</th><th>Val. fab.</th><th>Vence após aberto</th><th>Hora</th><th>Colaborador</th><th>Descarte</th><th></th></tr>";
+  if(!L.length)h+='<tr><td colspan="12" style="color:var(--mut)">Nenhum frasco nesta lista.</td></tr>';
+  for(const f of L){
+    const v=vencAberto(f);let cls="venc";if(!f.disc){if(v<today)cls+=" vencido";else if(v===today)cls+=" hoje";}
+    h+=`<tr class="${f.disc?"disc":""}"><td><input type="checkbox" ${sel.has(f.n)?"checked":""} onchange="togSel(${f.n},this.checked)"></td>
+    <td>${f.n}</td><td>${fmtD(f.open)}</td><td>${esc(f.name)}</td><td>${esc(f.lote)}</td><td>${esc(f.sala)}</td><td>${fmtD(f.valFab)}</td>
+    <td class="${cls}">${fmtD(v)}</td><td>${fmtT(f.open)}</td><td>${esc(f.colab)}</td><td>${f.disc?fmtD(f.disc.date):""}</td>
+    <td><button class="sec sm" onclick="labelsPdf([${f.n}])">Etiqueta PDF</button> <button class="sec sm" onclick="printLabels([${f.n}])">Imprimir</button> ${f.disc?"":`<button class="sec sm" onclick="discard(${f.n})">Descartar</button>`} <button class="red sm" onclick="delF(${f.n})">Excluir</button></td></tr>`;
+  }
+  $("tbl").innerHTML=h;
+}
+window.togSel=(n,c)=>{c?sel.add(n):sel.delete(n);};
+window.delF=async n=>{if(await askConfirm("Excluir o registro do frasco "+n+"?")){db.frascos=db.frascos.filter(f=>f.n!==n);sel.delete(n);save();renderAll();say("Frasco "+n+" excluído.");}};
+window.discard=discard;
+$("lMode").onchange=renderList;
+$("btnSelAll").onclick=()=>{listView().forEach(f=>sel.add(f.n));renderList();};
+$("btnDiscSel").onclick=async()=>{
+  const L=[...sel].map(n=>db.frascos.find(f=>f.n===n)).filter(f=>f&&!f.disc);
+  if(!L.length){say("Marque ao menos um frasco em uso para descartar.",true);return;}
+  if(!(await askConfirm("Descartar "+L.length+" frasco"+(L.length>1?"s":"")+" de uma vez?")))return;
+  const d=todayISO(),c=db.settings.colab;
+  L.forEach(f=>f.disc={date:d,colab:c});
+  sel.clear();save();renderAll();say(L.length+" frasco"+(L.length>1?"s descartados":" descartado")+".");
+};
+$("btnDelSel").onclick=async()=>{
+  const ns=[...sel].filter(n=>db.frascos.some(f=>f.n===n));
+  if(!ns.length){say("Marque ao menos um frasco para excluir.",true);return;}
+  if(!(await askConfirm("EXCLUIR o registro de "+ns.length+" frasco"+(ns.length>1?"s":"")+"? Isso apaga os registros (não dá para desfazer).")))return;
+  db.frascos=db.frascos.filter(f=>!ns.includes(f.n));
+  sel.clear();save();renderAll();say(ns.length+" registro"+(ns.length>1?"s excluídos":" excluído")+".");
+};
+$("btnEtqSel").onclick=()=>{const t=targets();if(!t.length){say("Não há frascos na lista.",true);return;}printLabels(t);};
+$("btnEtqA4").onclick=$("btnSheet").onclick=()=>{const t=targets();if(!t.length){say("Não há frascos na lista.",true);return;}sheetPdf(t);};
+$("btnEtqPdf").onclick=()=>{const t=targets();if(!t.length){say("Não há frascos na lista.",true);return;}labelsPdf(t);};
+
+// ---------- Impressão ----------
+function doPrint(html,pageCss){
+  $("pageStyle").textContent=pageCss;
+  $("printArea").innerHTML=html;
+  setTimeout(()=>window.print(),150);
+}
+// Etiqueta 50x25 para impressão direta (mesmo layout do modelo)
+function labelHTML(f){
+  const v=vencAberto(f);
+  return `<div class="label">
+    <div class="lc">
+      <div class="nm">${esc(f.name.toUpperCase())}</div>
+      <div class="cp">ABERTURA</div>
+      <div class="vl">${fmtD(f.open)} ${fmtT(f.open)}</div>
+      <div class="cp">VENC. APÓS ABERTURA</div>
+      <div class="vl">${fmtDfull(v)}</div>
+      ${f.colab?`<div class="rs">Resp.: ${esc(f.colab)}</div>`:""}
+    </div>
+    <div class="fr"><span class="fs">Frasco</span><span class="fn">${f.n}</span></div>
+  </div>`;
+}
+window.printLabels=ids=>{
+  const L=ids.map(n=>db.frascos.find(f=>f.n===n)).filter(Boolean);
+  if(!L.length)return;
+  doPrint(L.map(labelHTML).join(""),"@page{size:50mm 25mm;margin:0}");
+};
+$("rDe").value=$("rAte").value=todayISO();   // padrão: só os frascos abertos hoje
+function reportList(){
+  const mode=$("rMode").value,de=$("rDe").value,ate=$("rAte").value;
+  let L=[...db.frascos].sort((a,b)=>a.n-b.n);
+  if(mode==="per")L=L.filter(f=>(!de||f.open.slice(0,10)>=de)&&(!ate||f.open.slice(0,10)<=ate));
+  if(mode==="uso")L=L.filter(f=>!f.disc);
+  if(!L.length){say("Nenhum frasco para esse filtro.",true);return null;}
+  return L;
+}
+const PER=20;
+function chunk(L){const pages=[];for(let i=0;i<L.length;i+=PER)pages.push(L.slice(i,i+PER));return pages;}
+function reportHtml(L){
+  const s=db.settings;
+  return chunk(L).map(pg=>{
+    let rows="";
+    for(let i=0;i<PER;i++){
+      const f=pg[i];
+      rows+=f?`<tr><td>${f.n}</td><td>${fmtD(f.open)}</td><td>${esc(f.name)}</td><td>${esc(f.lote)}</td><td>${esc(f.sala)}</td><td>${fmtD(f.valFab)}</td><td>${fmtT(f.open)}</td><td>${esc(f.colab)}</td><td>${f.disc?fmtD(f.disc.date):"&nbsp;&nbsp;/&nbsp;&nbsp;/"}</td><td>${f.disc?esc(f.disc.colab):""}</td></tr>`
+        :`<tr><td></td><td>&nbsp;&nbsp;/&nbsp;&nbsp;/</td><td></td><td></td><td></td><td></td><td></td><td></td><td>&nbsp;&nbsp;/&nbsp;&nbsp;/</td><td></td></tr>`;
+    }
+    return `<div class="page rep">
+      <div class="top"><div class="logo">Vision One<small>H.Olhos</small></div><div class="tt">CONTROLE E RASTREABILIDADE DOS COLÍRIOS</div>
+      <div class="un"><div><b>Unidade:</b> ${esc(s.unidade)}</div><div><b>Local:</b> ${esc(s.local)}</div></div></div>
+      <table><colgroup><col style="width:15mm"><col style="width:19mm"><col style="width:46mm"><col style="width:30mm"><col style="width:22mm"><col style="width:23mm"><col style="width:16mm"><col style="width:36mm"><col style="width:19mm"><col style="width:36mm"></colgroup>
+      <tr><th>Nº DO FRASCO</th><th>DATA DE ABERTURA</th><th>MEDICAMENTO</th><th>LOTE</th><th>Nº SALA / CONSULTÓRIO</th><th>VALIDADE (FABRICANTE)</th><th>HORÁRIO</th><th>COLABORADOR</th><th>DATA DO DESCARTE</th><th>COLABORADOR</th></tr>
+      ${rows}</table>
+      <div class="foot">H.OLHOS-FO ENF005 - CONTROLE E RASTREABILIDADE DOS COLÍRIOS – REV: 04</div></div>`;
+  }).join("");
+}
+$("btnRel").onclick=()=>{const L=reportList();if(!L)return;const t0=document.title;document.title="Relatorio de abertura";window.addEventListener("afterprint",()=>{document.title=t0;},{once:true});doPrint(reportHtml(L),"@page{size:A4 landscape;margin:8mm}");};
+$("btnRelPdf").onclick=()=>{const L=reportList();if(L)reportPdf(L);};
+
+// ---------- Gerador de PDF (sem bibliotecas) ----------
+const PT=72/25.4;
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+function latin(s){
+  const m={"–":0x96,"—":0x97,"‘":0x91,"’":0x92,"“":0x93,"”":0x94,"•":0x95};
+  let o="";for(const ch of String(s)){let c=ch.charCodeAt(0);if(c>255)c=m[ch]||63;o+=String.fromCharCode(c);}return o;
+}
+const pdfEsc=s=>latin(s).replace(/([\\()])/g,"\\$1");
+function textW(s,size,font){
+  if(font==="C")return String(s).length*0.6*size;
+  let w=0;for(const ch of String(s)){const b=ch.normalize("NFD")[0];const c=b.charCodeAt(0);w+=(c>=32&&c<=126)?HW[c-32]:556;}
+  return w*size/1000*(font==="HB"?1.07:1);
+}
+class PP{
+  constructor(wmm,hmm){this.w=wmm*PT;this.h=hmm*PT;this.ops="";}
+  Y(v){return(this.h-v*PT).toFixed(2);}
+  X(v){return(v*PT).toFixed(2);}
+  rect(x,y,w,h,o={}){
+    let s="";
+    if(o.fill!==undefined)s+=`${o.fill} ${o.fill} ${o.fill} rg `;
+    if(o.stroke)s+=`${o.lw||0.4} w ${o.gray||0} G `;
+    s+=`${this.X(x)} ${this.Y(y+h)} ${(w*PT).toFixed(2)} ${(h*PT).toFixed(2)} re ${o.fill!==undefined&&o.stroke?"B":o.fill!==undefined?"f":"S"}\n`;
+    this.ops+=s;
+  }
+  roundRect(x,y,w,h,r,o={}){
+    const k=0.55228475;
+    let s="";
+    if(o.fill!==undefined)s+=`${o.fill} ${o.fill} ${o.fill} rg `;
+    if(o.stroke)s+=`${o.lw||0.4} w ${o.gray||0} G `;
+    if(o.dash)s+=`[${o.dash}] 0 d `;   // contorno tracejado (como no modelo)
+    const x1=x,y1=y,x2=x+w,y2=y+h,rk=r*k;
+    s+=`${this.X(x1+r)} ${this.Y(y1)} m `;
+    s+=`${this.X(x2-r)} ${this.Y(y1)} l `;
+    s+=`${this.X(x2-r+rk)} ${this.Y(y1)} ${this.X(x2)} ${this.Y(y1+r-rk)} ${this.X(x2)} ${this.Y(y1+r)} c `;
+    s+=`${this.X(x2)} ${this.Y(y2-r)} l `;
+    s+=`${this.X(x2)} ${this.Y(y2-r+rk)} ${this.X(x2-r+rk)} ${this.Y(y2)} ${this.X(x2-r)} ${this.Y(y2)} c `;
+    s+=`${this.X(x1+r)} ${this.Y(y2)} l `;
+    s+=`${this.X(x1+r-rk)} ${this.Y(y2)} ${this.X(x1)} ${this.Y(y2-r+rk)} ${this.X(x1)} ${this.Y(y2-r)} c `;
+    s+=`${this.X(x1)} ${this.Y(y1+r)} l `;
+    s+=`${this.X(x1)} ${this.Y(y1+r-rk)} ${this.X(x1+r-rk)} ${this.Y(y1)} ${this.X(x1+r)} ${this.Y(y1)} c h `;
+    s+=`${o.fill!==undefined&&o.stroke?"B":o.fill!==undefined?"f":"S"}${o.dash?" [] 0 d":""}\n`;
+    this.ops+=s;
+  }
+  line(x1,y1,x2,y2,lw){this.ops+=`${lw||0.4} w 0 G ${this.X(x1)} ${this.Y(y1)} m ${this.X(x2)} ${this.Y(y2)} l S\n`;}
+  // o.rot = texto girado 90° (lê de baixo para cima); x = linha de base, y = onde o texto começa (embaixo)
+  text(s,x,y,font,size,o={}){
+    s=String(s);if(!s)return;
+    if(o.maxW){const w=textW(s,size,font);const lim=o.maxW*PT;if(w>lim)size=size*lim/w;}
+    const w=textW(s,size,font)/PT;
+    let px=x;if(o.align==="center")px=x-w/2;else if(o.align==="right")px=x-w;
+    const col=o.color!==undefined?o.color:0;
+    const f={H:"F1",HB:"F2",C:"F3"}[font];
+    if(o.rot)this.ops+=`BT ${col} ${col} ${col} rg /${f} ${size.toFixed(2)} Tf 0 1 -1 0 ${this.X(x)} ${this.Y(y)} Tm (${pdfEsc(s)}) Tj ET\n`;
+    else this.ops+=`BT ${col} ${col} ${col} rg /${f} ${size.toFixed(2)} Tf ${this.X(px)} ${this.Y(y)} Td (${pdfEsc(s)}) Tj ET\n`;
+  }
+}
+function buildPdf(pages,title){
+  const objs=[];const add=s=>{objs.push(s);return objs.length;};
+  add("<< /Type /Catalog /Pages 2 0 R >>");add("");
+  add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>");
+  const kids=[];
+  for(const p of pages){
+    const pid=add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.w.toFixed(2)} ${p.h.toFixed(2)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${objs.length+2} 0 R >>`);
+    add(`<< /Length ${p.ops.length} >>\nstream\n${p.ops}endstream`);kids.push(pid);
+  }
+  objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+" 0 R").join(" ")}] /Count ${kids.length} >>`;
+  const info=add(`<< /Title (${pdfEsc(title||"Documento")}) /Producer (Controle de Colirios) >>`);
+  let out="%PDF-1.4\n";const off=[];
+  objs.forEach((s,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${s}\nendobj\n`;});
+  const xr=out.length;
+  out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("");
+  out+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+  return u;
+}
+function downloadBytes(name,bytes,mime){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes],{type:mime||"application/pdf"}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+// Etiqueta individual 50x25 em PDF: usa o mesmo desenho do modelo
+function labelPage(f){
+  const p=new PP(50,25);
+  labelGridCell(p,f,0,0,50,25,false);
+  return p;
+}
+function labelsPdf(ids){
+  const L=ids.map(n=>db.frascos.find(f=>f.n===n)).filter(Boolean);
+  if(!L.length)return;
+  const name=L.length===1?"Etiqueta_frasco_"+L[0].n:"Etiquetas_frascos_"+L[0].n+"-"+L[L.length-1].n;
+  downloadBytes(name+".pdf",buildPdf(L.map(labelPage),name));
+  say("PDF gerado: "+name+".pdf ("+L.length+" etiqueta"+(L.length>1?"s":"")+")");
+}
+// ---- etiqueta no layout do modelo (usada na folha A4 de 96 e no PDF 50x25) ----
+function nameLines(name,maxW,k){
+  k=k||1;
+  const lim=maxW*PT,words=name.split(" "),cap={1:9*k,2:5.3*k};
+  for(let s=9*k;s>=3.5;s-=0.2){
+    const lines=[];let cur="";
+    for(const w of words){
+      const t=cur?cur+" "+w:w;
+      if(textW(t,s,"HB")<=lim||!cur)cur=t;else{lines.push(cur);cur=w;}
+    }
+    lines.push(cur);
+    if(lines.length<=2&&s<=cap[lines.length]+0.01&&lines.every(l=>textW(l,s,"HB")<=lim+0.5))return {lines,size:s};
+  }
+  return {lines:[name],size:3.5};
+}
+// Nome grande, ABERTURA, data/hora, VENC. APÓS ABERTURA, data, "Resp.: nome" e "Frasco Nº" na vertical à direita
+function labelGridCell(p,f,x0,y0,w,h,cut){
+  const v=vencAberto(f);
+  if(cut)p.roundRect(x0,y0,w,h,1.2,{stroke:true,lw:0.35,gray:0.55,dash:"1.6 1.2"});
+  const k=Math.min(w/31,h/17);          // escala das fontes conforme o tamanho da etiqueta
+  const X=x0+0.046*w, MW=w*0.78;        // margem esquerda e largura útil (sobra a coluna da direita)
+  const nl=nameLines(f.name.toUpperCase(),MW,k);
+  const ys=nl.lines.length===1?[0.195*h]:[0.11*h,0.215*h];
+  nl.lines.forEach((ln,i)=>p.text(ln,X,y0+ys[i],"HB",nl.size,{maxW:MW}));
+  p.text("ABERTURA",X,y0+0.32*h,"H",5.2*k,{maxW:MW});
+  p.text(fmtD(f.open)+" "+fmtT(f.open),X,y0+0.46*h,"HB",6.5*k,{maxW:MW});
+  p.text("VENC. APÓS ABERTURA",X,y0+0.565*h,"H",5.2*k,{maxW:MW});
+  p.text(fmtDfull(v),X,y0+0.73*h,"HB",6.5*k,{maxW:MW});
+  if(f.colab)p.text("Resp.: "+f.colab,X,y0+0.90*h,"HB",6*k,{maxW:MW});
+  // "Frasco 6051" na vertical (lê de baixo para cima)
+  const fs=5*k,ns=8.5*k;
+  const yb=y0+0.94*h;
+  const fw=textW("Frasco",fs,"HB")/PT;
+  p.text("Frasco",x0+0.925*w,yb,"HB",fs,{rot:true});
+  p.text(String(f.n),x0+0.94*w,yb-fw-0.06*h,"HB",ns,{rot:true});
+}
+// quantas colunas/linhas cabem na A4 (margem de 5 mm para a impressora)
+function sheetGrid(c){
+  const cols=Math.max(1,Math.floor((200+c.gapX)/(c.w+c.gapX)));
+  const rows=Math.max(1,Math.floor((287+c.gapY)/(c.h+c.gapY)));
+  return {cols,rows,per:cols*rows};
+}
+function updSheetInfo(){
+  const c=sheetCfg(),G=sheetGrid(c);
+  $("sheetInfo").innerHTML="Cabem <strong>"+G.per+" etiquetas por folha ("+G.cols+" colunas × "+G.rows+" linhas)</strong> com etiqueta de "+c.w+"×"+c.h+" mm, sem código de barras e com o layout igual ao modelo enviado (nome, abertura, vencimento, responsável e \"Frasco Nº\" na vertical). Imprima em tamanho real (100%).";
+  $("sheetTitle").textContent="Folha A4 de etiquetas ("+G.per+" etiquetas · "+G.cols+" × "+G.rows+" · "+c.w+"×"+c.h+" mm)";
+  $("btnEtqA4").textContent="Folha A4 ("+G.per+" etq.)";
+  const o=$("afterReg").querySelector('option[value="a4"]');if(o)o.textContent="Folha A4 de etiquetas ("+G.per+" por folha - PDF)";
+}
+function sheetPdf(ids){
+  const L=ids.map(n=>db.frascos.find(f=>f.n===n)).filter(Boolean).sort((a,b)=>a.n-b.n);
+  if(!L.length)return;
+  const c=sheetCfg(),G=sheetGrid(c),COLS=G.cols,ROWS=G.rows,PERP=COLS*ROWS;
+  const totalW=COLS*c.w+(COLS-1)*c.gapX;
+  const totalH=ROWS*c.h+(ROWS-1)*c.gapY;
+  const gx=(210-totalW)/2+c.dx,gy=(297-totalH)/2+c.dy;
+  const total=(c.start-1)+L.length,np=Math.ceil(total/PERP),pages=[];
+  for(let i=0;i<np;i++)pages.push(new PP(210,297));
+  L.forEach((f,i)=>{
+    const slot=c.start-1+i,pg=Math.floor(slot/PERP),pos=slot%PERP,col=pos%COLS,row=Math.floor(pos/COLS);
+    labelGridCell(pages[pg],f,gx+col*(c.w+c.gapX),gy+row*(c.h+c.gapY),c.w,c.h,c.cut);
+  });
+  const name="Folha_etiquetas_"+L[0].n+(L.length>1?"-"+L[L.length-1].n:"");
+  downloadBytes(name+".pdf",buildPdf(pages,name));
+  $("sStart").value=1;saveSheetCfg();   // a próxima folha começa sempre na posição 1
+  say("PDF gerado: "+name+".pdf ("+L.length+" etiqueta"+(L.length>1?"s":"")+", "+np+" folha"+(np>1?"s":"")+", em ordem crescente a partir da posição "+c.start+").");
+}
+
+// ---------- Relatório em PDF (A4 paisagem) ----------
+function wrapW(t,maxW,size){
+  const lim=maxW*PT,ws=t.split(" "),R=[];let c="";
+  for(const w of ws){const x=c?c+" "+w:w;if(textW(x,size,"HB")<=lim||!c)c=x;else{R.push(c);c=w;}}
+  R.push(c);return R;
+}
+function reportPdf(L){
+  const s=db.settings,W=297,H=210,mx=17.5;
+  const cols=[15,19,46,30,22,23,16,36,19,36];
+  const heads=["Nº DO FRASCO","DATA DE ABERTURA","MEDICAMENTO","LOTE","Nº SALA / CONSULTÓRIO","VALIDADE (FABRICANTE)","HORÁRIO","COLABORADOR","DATA DO DESCARTE","COLABORADOR"];
+  const blank="   /   /   ",pages=[];
+  chunk(L).forEach(pg=>{
+    const p=new PP(W,H);pages.push(p);
+    p.text("Vision One",mx,15,"HB",15);
+    p.text("H.Olhos",mx,19,"H",7);
+    p.text("CONTROLE E RASTREABILIDADE DOS COLÍRIOS",W/2,15,"HB",13,{align:"center"});
+    p.text("Unidade: "+(s.unidade||""),W-mx-60,12,"H",9,{maxW:60});
+    p.text("Local: "+(s.local||""),W-mx-60,17,"H",9,{maxW:60});
+    const y0=24,hh=10,rh=7.6;
+    let x=mx;
+    cols.forEach((cw,i)=>{
+      p.rect(x,y0,cw,hh,{fill:0.4,stroke:true,lw:0.3});
+      const ls=wrapW(heads[i],cw-2,6);
+      ls.forEach((ln,j)=>p.text(ln,x+cw/2,y0+hh/2+(j-(ls.length-1)/2)*2.4+0.8,"HB",6,{align:"center",color:1}));
+      x+=cw;
+    });
+    for(let r=0;r<PER;r++){
+      const f=pg[r],y=y0+hh+r*rh;
+      const v=f?[String(f.n),fmtD(f.open),f.name,f.lote,f.sala||"",fmtD(f.valFab),fmtT(f.open),f.colab||"",f.disc?fmtD(f.disc.date):blank,f.disc?(f.disc.colab||""):""]
+               :["",blank,"","","","","","",blank,""];
+      x=mx;
+      cols.forEach((cw,i)=>{p.rect(x,y,cw,rh,{stroke:true,lw:0.3});p.text(v[i],x+cw/2,y+rh/2+1.2,"H",8.5,{align:"center",maxW:cw-2});x+=cw;});
+    }
+    p.text("H.OLHOS-FO ENF005 - CONTROLE E RASTREABILIDADE DOS COLÍRIOS – REV: 04",W-mx,y0+hh+PER*rh+5,"H",8,{align:"right"});
+  });
+  const name="Relatorio de abertura";
+  downloadBytes(name+".pdf",buildPdf(pages,name));
+  say("Relatório gerado: "+name+".pdf ("+L.length+" frasco"+(L.length>1?"s":"")+", "+pages.length+" página"+(pages.length>1?"s":"")+").");
+}
+
+// ---------- Exportações: CSV / Excel / LibreOffice ----------
+const REP_HEAD=["Nº do frasco","Data de abertura","Medicamento","Lote","Nº sala / consultório","Validade (fabricante)","Horário","Colaborador","Data do descarte","Colaborador (descarte)","Vence após aberto"];
+function repRows(L){
+  return L.map(f=>[f.n,fmtDfull(f.open),f.name,f.lote,f.sala||"",f.valFab?fmtDfull(f.valFab):"",fmtT(f.open),f.colab||"",f.disc?fmtDfull(f.disc.date):"",f.disc?(f.disc.colab||""):"",fmtDfull(vencAberto(f))]);
+}
+function zipStore(files){
+  const enc=new TextEncoder(),chunks=[],cd=[];let off=0;
+  const T=zipStore.T||(zipStore.T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t.push(c>>>0);}return t;})());
+  for(const f of files){
+    const nb=enc.encode(f.name),d=typeof f.data==="string"?enc.encode(f.data):f.data;
+    let crc=0xFFFFFFFF;for(let i=0;i<d.length;i++)crc=T[(crc^d[i])&255]^(crc>>>8);crc=(crc^0xFFFFFFFF)>>>0;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,33,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nb.length,true);lh.setUint16(28,0,true);
+    chunks.push(new Uint8Array(lh.buffer),nb,d);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,0,true);ch.setUint16(14,33,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+    cd.push(new Uint8Array(ch.buffer),nb);
+    off+=30+nb.length+d.length;
+  }
+  let cdSize=0;cd.forEach(x=>cdSize+=x.length);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdSize,true);end.setUint32(16,off,true);
+  const all=[...chunks,...cd,new Uint8Array(end.buffer)];
+  let tot=0;all.forEach(x=>tot+=x.length);
+  const out=new Uint8Array(tot);let o=0;all.forEach(x=>{out.set(x,o);o+=x.length;});
+  return out;
+}
+const XML_H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+function csvExport(L){
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const txt="\ufeff"+[REP_HEAD,...repRows(L)].map(r=>r.map(q).join(";")).join("\r\n");
+  const name="Rastreabilidade_colirios_"+todayISO()+".csv";
+  downloadBytes(name,new TextEncoder().encode(txt),"text/csv;charset=utf-8");
+  say("Arquivo gerado: "+name);
+}
+function xlsxExport(L){
+  const rows=[REP_HEAD,...repRows(L)],colL=i=>String.fromCharCode(65+i);
+  const widths=[12,16,30,14,16,18,10,18,16,20,16];
+  let sd="";
+  rows.forEach((r,ri)=>{
+    sd+=`<row r="${ri+1}">`;
+    r.forEach((v,ci)=>{
+      const ref=colL(ci)+(ri+1),st=ri===0?' s="1"':'';
+      if(v===""||v==null)return;
+      if(typeof v==="number")sd+=`<c r="${ref}"${st}><v>${v}</v></c>`;
+      else sd+=`<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+    });
+    sd+="</row>";
+  });
+  const files=[
+    {name:"[Content_Types].xml",data:XML_H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:"_rels/.rels",data:XML_H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:"xl/workbook.xml",data:XML_H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Rastreabilidade" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+    {name:"xl/_rels/workbook.xml.rels",data:XML_H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:"xl/styles.xml",data:XML_H+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F0FB"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>'},
+    {name:"xl/worksheets/sheet1.xml",data:XML_H+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")+'</cols><sheetData>'+sd+'</sheetData></worksheet>'}
+  ];
+  const name="Rastreabilidade_colirios_"+todayISO()+".xlsx";
+  downloadBytes(name,zipStore(files),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  say("Arquivo gerado: "+name);
+}
+function odsExport(L){
+  const rows=[REP_HEAD,...repRows(L)];
+  let body="";
+  rows.forEach(r=>{
+    body+="<table:table-row>";
+    r.forEach(v=>{
+      if(v===""||v==null)body+="<table:table-cell/>";
+      else if(typeof v==="number")body+=`<table:table-cell office:value-type="float" office:value="${v}"><text:p>${v}</text:p></table:table-cell>`;
+      else body+=`<table:table-cell office:value-type="string"><text:p>${esc(v)}</text:p></table:table-cell>`;
+    });
+    body+="</table:table-row>";
+  });
+  const files=[
+    {name:"mimetype",data:"application/vnd.oasis.opendocument.spreadsheet"},
+    {name:"META-INF/manifest.xml",data:XML_H+'<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>'},
+    {name:"content.xml",data:XML_H+'<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.2"><office:body><office:spreadsheet><table:table table:name="Rastreabilidade">'+body+'</table:table></office:spreadsheet></office:body></office:document-content>'}
+  ];
+  const name="Rastreabilidade_colirios_"+todayISO()+".ods";
+  downloadBytes(name,zipStore(files),"application/vnd.oasis.opendocument.spreadsheet");
+  say("Arquivo gerado: "+name);
+}
+$("btnCsv").onclick=()=>{const L=reportList();if(L)csvExport(L);};
+$("btnXlsx").onclick=()=>{const L=reportList();if(L)xlsxExport(L);};
+$("btnOds").onclick=()=>{const L=reportList();if(L)odsExport(L);};
+
+// ---------- Backup / Restaurar ----------
+$("btnBkp").onclick=()=>{
+  const name="Backup_colirios_"+todayISO()+".json";
+  downloadBytes(name,new TextEncoder().encode(JSON.stringify(db,null,1)),"application/json");
+  say("Backup gerado: "+name);
+};
+$("btnRest").onclick=()=>$("fileRest").click();
+$("fileRest").onchange=e=>{
+  const file=e.target.files[0];e.target.value="";
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=async()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.frascos))throw new Error("formato");
+      if(!(await askConfirm("Restaurar o backup? Isso substitui os dados atuais ("+d.frascos.length+" frasco(s) no arquivo).")))return;
+      d.settings=Object.assign({unidade:"",local:"",sala:"",colab:"",next:6045,after:"a4"},d.settings||{});
+      d.catalog=d.catalog||{};
+      db=d;sel.clear();save();renderAll();
+      say("Backup restaurado: "+db.frascos.length+" frasco(s).");
+    }catch(err){say("Arquivo de backup inválido.",true);}
+  };
+  r.readAsText(file);
+};
+
+function renderAll(){
+  renderChips();
+  renderCat();
+  renderList();
+  loadCfg();
+}
+
+window.onload=renderAll;
+</script>
+</body>
+</html>
